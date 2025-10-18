@@ -19,8 +19,8 @@ import org.jetbrains.annotations.NotNull;
  * @since 2025/10/15
  */
 public class ColonyDataManager extends AbstractDataManager {
-    private static final Map<UUID, ColonyData> colonies = new HashMap<>();
-    private static final Map<UUID, UUID> playerColonies = new HashMap<>();
+    private final Map<UUID, ColonyData> colonies = new HashMap<>();
+    private final Map<UUID, UUID> playerColonies = new HashMap<>();
 
     /**
      * ColonyDataManager 类负责管理殖民地数据的存储和检索。
@@ -32,12 +32,10 @@ public class ColonyDataManager extends AbstractDataManager {
      */
     public ColonyDataManager() {}
 
-    @Override
     protected Factory<ColonyDataManager> getFactory() {
-        return new Factory<>(ColonyDataManager::new, ColonyDataManager::load);
+        return new Factory<>(ColonyDataManager::new, ColonyDataManager::load, null);
     }
 
-    @Override
     protected ResourceLocation getManagerName() {
         return ResourceLocation.fromNamespaceAndPath(BlocksBlocks.MODID, "colony");
     }
@@ -49,8 +47,9 @@ public class ColonyDataManager extends AbstractDataManager {
             CompoundTag coloniesTag = compoundTag.getCompound("colonies");
             for (String key : coloniesTag.getAllKeys()) {
                 CompoundTag colonyTag = coloniesTag.getCompound(key);
-                ColonyData colony = ColonyData.load(colonyTag);
-                colonies.put(UUID.fromString(key), colony);
+                ColonyData colony = new ColonyData();
+                colony.load(colonyTag);
+                manager.colonies.put(UUID.fromString(key), colony);
             }
         }
 
@@ -58,7 +57,7 @@ public class ColonyDataManager extends AbstractDataManager {
         if (compoundTag.contains("player_colonies")) {
             CompoundTag playerColoniesTag = compoundTag.getCompound("player_colonies");
             for (String key : playerColoniesTag.getAllKeys()) {
-                playerColonies.put(UUID.fromString(key), playerColoniesTag.getUUID(key));
+                manager.playerColonies.put(UUID.fromString(key), playerColoniesTag.getUUID(key));
             }
         }
 
@@ -67,7 +66,7 @@ public class ColonyDataManager extends AbstractDataManager {
 
     @Override
     @NotNull
-    public CompoundTag save(@NotNull CompoundTag compoundTag, HolderLookup.@NotNull Provider provider) {
+    public CompoundTag save(@NotNull CompoundTag compoundTag, @NotNull HolderLookup.Provider provider) {
         // 保存 colonies 数据
         CompoundTag coloniesTag = new CompoundTag();
         for (Map.Entry<UUID, ColonyData> entry : colonies.entrySet()) {

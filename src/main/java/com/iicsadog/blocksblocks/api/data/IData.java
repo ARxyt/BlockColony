@@ -10,7 +10,7 @@ import net.minecraft.nbt.CompoundTag;
  * @author sxtkl
  * @since 2025/10/17
  */
-public interface IData {
+public interface IData<T extends IData<T>> {
 
     /**
      * 将数据保存到指定的 CompoundTag 中。
@@ -21,5 +21,15 @@ public interface IData {
      * @since 2025/10/17
      */
     CompoundTag save(CompoundTag tag);
+
+    /**
+     * 从 CompoundTag 中加载数据。
+     *
+     * @param tag 包含要加载的数据的 CompoundTag 对象
+     * @return 包含加载的数据的对象
+     * @author sxtkl
+     * @since 2025/10/18
+     */
+    T load(CompoundTag tag);
 
 }
